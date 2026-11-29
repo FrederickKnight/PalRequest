@@ -1,4 +1,8 @@
 # Secretos del Worker para `wrangler dev`. Copiar a `.dev.vars` (ignorado por git).
 # En producción se cargan con `wrangler secret put <NAME>`; los tests usan valores fijos en vitest.config.ts.
 # Solo secretos del Worker: las credenciales de Cloudflare van en el `.env` de la raíz, nunca aquí.
-# Todavía no hay ninguno: cada secreto nuevo se añade aquí, en los tipos y en vitest.config.ts a la vez.
+# Cada secreto nuevo se añade aquí, en los tipos (make types) y en vitest.config.ts a la vez.
+
+# Desbloquea /setup, la pantalla que crea la primera cuenta admin. Pon cualquier valor largo en local;
+# en staging/production: `make secret env=<target> name=SETUP_TOKEN` antes del primer deploy.
+SETUP_TOKEN=

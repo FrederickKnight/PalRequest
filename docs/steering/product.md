@@ -17,11 +17,11 @@ exist). Passive lists from before 1.0 are outdated.
 
 ## Users
 - **Friends:** a small group with simple accounts. No public sign-up.
-- **Admin:** the author. The first admin is created by a script, not through the UI.
+- **Admin:** the author. The first admin account is created on a one-time setup screen (D20).
 - Not public, not monetised, not a SaaS.
 
 ## Initial scope
-- Simple accounts for friends (method still open, see `decisions.md`).
+- Simple accounts for friends: username + password, registered with a single-use invite link (D20).
 - New request: Pal search (portrait and elements), up to 4 distinct passives shown as chips coloured by
   rank, gender preference, free-text note. Shows "X/5 active".
 - At most **5 active requests per user** (`pending` + `in_progress`); `ready`, `delivered` and `cancelled`

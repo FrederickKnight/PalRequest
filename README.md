@@ -5,7 +5,7 @@ up to 4 passive skills; the admin breeds it and moves the request through its st
 delivered. Runs 100% on Cloudflare (Hono on Workers, D1 with Drizzle, R2). The Pal catalog is loaded
 by hand with `make catalog env=<target>` after a game patch.
 
-> Status: foundations plus the Pal catalog (`pals`, `passives`, `meta`) and its manual load.
+> Status: foundations, the Pal catalog, the R2 image cache, the React SPA shell and accounts with invites. Next: requests. See `docs/steering/roadmap.md`.
 
 ## Deploy targets
 
@@ -21,9 +21,10 @@ Both run on the Cloudflare Workers Free plan, in the same account as roundtable.
 Requirements: Docker and GNU make >= 4.2 (see `docs/steering/commands.md`). No Node or pnpm on the host.
 
 ```bash
-make setup   # first time: creates .env and api/.dev.vars from the templates
+make setup   # first time: creates .env and api/.dev.vars from the templates (set SETUP_TOKEN in api/.dev.vars)
 make lock    # first time only, while there is no pnpm-lock.yaml
-make up      # dev server on http://localhost:8788 (edits reload automatically)
+make up      # in the background: SPA on http://localhost:5173, Worker on http://localhost:8788
+make migrate-local  # apply new migrations to the local D1
 make ci      # the same two checks the PR runs (lint, test)
 ```
 
@@ -45,12 +46,14 @@ Details: `docs/steering/git-workflow.md`. Commit messages: `docs/steering/commit
    `docker compose --profile deploy run --rm --name palrequest-deploy deploy pnpm exec wrangler d1 create <name>`
    and `... wrangler r2 bucket create <name>`. Put the D1 IDs in `api/wrangler.jsonc` under
    `env.staging` / `env.production`.
-3. **First deploy:** `make migrate-remote env=staging`, `make deploy env=staging`, and the same with
-   `env=production`.
-4. **Catalog:** `make catalog env=staging` and `make catalog env=production` (again after each game patch).
-5. **Custom domains:** dashboard -> Workers & Pages -> each Worker -> Settings -> Domains & Routes ->
+3. **Secrets:** `make secret env=staging name=SETUP_TOKEN` and the same with `env=production` (a long
+   random value of your own; it unlocks `/setup`).
+4. **First deploy:** `make migrate-remote env=staging`, `make deploy env=staging`, and the same with
+   `env=production`. Then open `/setup` on each target and create the admin account with that token.
+5. **Catalog:** `make catalog env=staging` and `make catalog env=production` (again after each game patch).
+6. **Custom domains:** dashboard -> Workers & Pages -> each Worker -> Settings -> Domains & Routes ->
    Add -> Custom domain.
-6. **GitHub:** repository secrets `CLOUDFLARE_API_TOKEN` (the CI token) and `CLOUDFLARE_ACCOUNT_ID`;
+7. **GitHub:** repository secrets `CLOUDFLARE_API_TOKEN` (the CI token) and `CLOUDFLARE_ACCOUNT_ID`;
    create the `staging` branch from `main`.
 
 ## Credits

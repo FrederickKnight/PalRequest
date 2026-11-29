@@ -12,6 +12,7 @@ export default defineConfig({
         bindings: {
           DEPLOY_ENV: 'local',
           VERSION: 'test',
+          SETUP_TOKEN: 'test-setup-token',
           TEST_MIGRATIONS: migrations,
         },
       },

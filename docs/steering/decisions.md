@@ -1,6 +1,6 @@
 ---
 title: Decision log
-description: Decisions taken and their rationale (including what was rejected), plus open questions (auth method, which passives can be requested, PalBreed link format, domains).
+description: Decisions taken and their rationale (including what was rejected), plus open questions (which passives can be requested, PalBreed link format, domains).
 when: Before proposing a change to architecture or anything already decided, and when closing a new decision (add it here).
 inclusion: on-demand
 ---
@@ -31,8 +31,10 @@ D2 to D12 adopt roundtable's equivalents (`../roundtable/docs/steering/decisions
 | D18 | Phases are opt-in: unless the user asks for a phase, work is planned in chat and goes straight to code, with the same rules for tests, coverage, verification and commits | A small private project; the requirements -> design -> tasks cycle is overhead unless a piece is big enough to want it | Roundtable's mandatory phase cycle for every change |
 | D19 | The catalog (Pals, passives) is loaded by hand with `make catalog env=<target>`: a Node script downloads and normalises palsphere-data and writes SQL that wrangler applies to D1. Only breedable Pals are stored | The game patches rarely; parsing the catalog takes about 20 ms of CPU, twice the Workers Free limit, so the Worker never does it. Non-breedable entries cannot be requested and many have no name | Daily Cron Trigger in the Worker (CPU limit); GitHub Action posting to an internal endpoint (an extra workflow and secret for something that changes rarely); trimming the JSON before parsing (depends on key order) |
 
+| D20 | Accounts with username + password. A new user registers with a single-use invite token created by the admin from the UI; the very first account (the admin) is created on a setup screen that only works while no user exists and asks for the `SETUP_TOKEN` Worker secret. Password hashed with PBKDF2 (WebCrypto), session in a cookie | Simplest flow for a small group, no external app or redirect URIs to manage. Discord can be linked to an account later if an integration needs it | Discord OAuth (app registration, a redirect URI and a secret per target, for no gain yet); Discord OAuth gated by guild membership; creating the first admin and the invites with a script (the admin wants to do it from the UI) |
+| D21 | Web stack: React 19 + Vite, React Router 7 in library mode, Tailwind CSS 4, Vitest + jsdom + Testing Library at 100% coverage with the `v8` provider (istanbul duplicated functions of the compiled JSX, `traps.md`). The look stays minimal (no brand colours, effects or animations) until a visual design is chosen. In dev one container runs wrangler and Vite together, Vite forwarding `/api`, `/img` and `/health` | React was already chosen (D1). Library-mode routing is enough for a small SPA served as static assets; Tailwind keeps chips, cards and tables quick to style without hand-written CSS. One container means one `pnpm install` over the shared `node_modules` volumes | React Router framework mode or TanStack Router (more setup for no gain here); CSS Modules or plain CSS; a separate Compose service for Vite (two concurrent installs on the same volumes) |
+
 ## Open questions
-- **Auth:** invitation code + username/password (PBKDF2, cookie session) or Discord OAuth.
 - **Requestable passives:** the data has no "inheritable" flag. Allowing only passives with an
   `availability` plus the Pal's innate ones would block 28, among them Legend and the element
   "Emperor" passives, which can probably be inherited by breeding. Options: allow all 110 and let the
