@@ -1,0 +1,60 @@
+# Pasos de deploy comunes a staging y production; solo se invoca desde deploy-staging/deploy-production.
+name: deploy
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: Deploy target (staging or production)
+        required: true
+        type: string
+      url:
+        description: Base URL of the target, used by the smoke check
+        required: true
+        type: string
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: deploy (${{ inputs.target }})
+    runs-on: ubuntu-latest
+    env:
+      TARGET: ${{ inputs.target }}
+      URL: ${{ inputs.url }}
+      SHA: ${{ github.sha }}
+      # Compose los pasa solo al servicio `deploy`.
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Las migraciones van primero y cortan el deploy si fallan: la versión anterior sigue sirviendo.
+      - name: Apply remote D1 migrations
+        run: make migrate-remote env="$TARGET"
+
+      - name: Deploy the Worker
+        run: make deploy env="$TARGET" version="$SHA"
+
+      # La nueva versión tarda unos segundos en propagarse; se reintenta hasta 2 minutos.
+      # /health expone solo los primeros 8 caracteres del SHA.
+      - name: Smoke check /health
+        run: |
+          short="${SHA:0:8}"
+          for attempt in $(seq 1 24); do
+            version=$(curl -fsS "$URL/health" | jq -r .version || true)
+            if [ "$version" = "$short" ]; then
+              echo "$URL serves $short"
+              exit 0
+            fi
+            echo "Attempt $attempt: $URL serves '$version', waiting for $short"
+            sleep 5
+          done
+          echo "$URL never served $short"
+          exit 1

@@ -1,0 +1,85 @@
+// Nivel superior = local (wrangler dev y tests). staging y production redeclaran todos los bindings,
+// porque wrangler no los hereda entre entornos.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "palrequest-local",
+  "main": "src/index.ts",
+  // No más reciente que el workerd de @cloudflare/vitest-pool-workers, o los tests usarían otra fecha.
+  "compatibility_date": "2026-08-15",
+  "compatibility_flags": [],
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "palrequest-local",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "IMAGES",
+      "bucket_name": "palrequest-images-local",
+    },
+  ],
+  // Sincronización diaria con palsphere-data; en local se dispara a mano.
+  "triggers": {
+    "crons": ["0 6 * * *"],
+  },
+  "vars": {
+    "DEPLOY_ENV": "local",
+    "VERSION": "dev",
+  },
+  // Los dominios propios se añaden una vez en el dashboard, no aquí: así el token de CI no necesita
+  // permiso de Workers Routes.
+  "env": {
+    "staging": {
+      "name": "palrequest-stg",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "palrequest-stg",
+          "database_id": "3a493e50-967d-45d4-b370-f824a2ed4273",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "r2_buckets": [
+        {
+          "binding": "IMAGES",
+          "bucket_name": "palrequest-images-stg",
+        },
+      ],
+      "triggers": {
+        "crons": ["0 6 * * *"],
+      },
+      "vars": {
+        "DEPLOY_ENV": "staging",
+        "VERSION": "unknown",
+      },
+    },
+    "production": {
+      "name": "palrequest",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "palrequest",
+          "database_id": "9997098d-9521-4cfe-81eb-215e998188d0",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "r2_buckets": [
+        {
+          "binding": "IMAGES",
+          "bucket_name": "palrequest-images",
+        },
+      ],
+      "triggers": {
+        "crons": ["0 6 * * *"],
+      },
+      "vars": {
+        "DEPLOY_ENV": "production",
+        "VERSION": "unknown",
+      },
+    },
+  },
+}

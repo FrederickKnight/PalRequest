@@ -1,0 +1,45 @@
+---
+title: Product
+description: What PalRequest is, who uses it, initial scope (accounts, requests with up to 4 passives, 5 active per user, admin queue, automatic game data and images), attribution rules and what is out of scope.
+when: Always. Base context for any task.
+inclusion: always
+---
+
+# Product
+
+## What it is
+A private website for the friends playing on the author's Palworld dedicated server. The author (admin)
+breeds Pals; friends ask for them through **requests**: one Pal with up to 4 desired passive skills. The
+admin moves each request through its statuses until it is delivered.
+
+Reference game version: **Palworld 1.0.x** (1.0 released 2026-07-10; mutations and World Tree passives
+exist). Passive lists from before 1.0 are outdated.
+
+## Users
+- **Friends:** a small group with simple accounts. No public sign-up.
+- **Admin:** the author. The first admin is created by a script, not through the UI.
+- Not public, not monetised, not a SaaS.
+
+## Initial scope
+- Simple accounts for friends (method still open, see `decisions.md`).
+- New request: Pal search (portrait and elements), up to 4 distinct passives shown as chips coloured by
+  rank, gender preference, free-text note. Shows "X/5 active".
+- At most **5 active requests per user** (`pending` + `in_progress`); `ready`, `delivered` and `cancelled`
+  do not count.
+- My requests: list with status; a friend can cancel their own request.
+- Admin queue: every request, filterable by status and user, quick status change, a link per request to
+  open the Pal in PalBreed (the admin's planning tool).
+- Admin: invitations, active data version and a "sync now" button.
+- Pals, passives and images update themselves after a game patch (`data-sources.md`).
+- English only for now (D15).
+
+## Attribution (required by the data license)
+Footer: "Data and images: PalSphere (palsphere.app). Palworld (c) Pocketpair. Unofficial fan site, not
+affiliated." with a link to https://palsphere.app. The site is never monetised.
+
+## Out of scope (for now)
+- Reading the server save (palworld-save-tools / palworld-save-pal) to mark requests `ready` when the Pal
+  shows up in the palbox.
+- Discord notifications (webhook) on status changes.
+- Suggested breeding tree or path using `combiRank` + unique combinations.
+- Spanish names.

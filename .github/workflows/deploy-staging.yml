@@ -1,0 +1,27 @@
+name: deploy-staging
+
+on:
+  push:
+    branches: [staging]
+
+# En cola, nunca cancelado: cortar un deploy a mitad de una migración deja la base a medias.
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    uses: ./.github/workflows/deploy.yml
+    with:
+      target: staging
+      url: https://palrequest-stg.jfknight.dev
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

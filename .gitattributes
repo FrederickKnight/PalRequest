@@ -1,0 +1,2 @@
+# LF en todas partes: con CRLF en Windows, `prettier --check` fallaría en local y pasaría en CI.
+* text=auto eol=lf

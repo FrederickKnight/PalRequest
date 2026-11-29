@@ -1,0 +1,27 @@
+# Checks de PR: `lint` y `test` en paralelo, con los mismos targets de make que en local.
+name: ci
+
+on:
+  pull_request:
+    branches: [staging, main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Typecheck, ESLint, Prettier and migration drift
+        run: make ci-lint
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tests with 100% coverage
+        run: make ci-test

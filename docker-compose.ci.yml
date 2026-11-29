@@ -1,0 +1,17 @@
+# Los mismos checks que el PR: código copiado en la imagen, sin bind mount ni credenciales.
+name: palrequest-ci
+
+x-ci: &ci
+  build:
+    context: .
+    target: ci
+  image: palrequest-ci
+
+services:
+  lint:
+    <<: *ci
+    command: ['pnpm', 'ci:lint']
+
+  test:
+    <<: *ci
+    command: ['pnpm', 'ci:test']

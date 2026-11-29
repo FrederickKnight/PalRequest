@@ -1,0 +1,22 @@
+# Ningún secreto entra en la imagen: en dev llegan por el bind mount, nunca por COPY.
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+**/.env
+**/.env.*
+**/.dev.vars
+**/.dev.vars.*
+# Las plantillas no son secretos y wrangler types las necesita
+!**/.env.example
+!**/.dev.vars.example
+
+# node_modules se instala dentro del contenedor (binarios de workerd por plataforma)
+**/node_modules
+**/.wrangler
+**/coverage
+**/dist
+.git
+
+# Generado por `wrangler types`; el typecheck lo regenera dentro de la imagen
+**/worker-configuration.d.ts

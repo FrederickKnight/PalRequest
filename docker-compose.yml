@@ -1,0 +1,35 @@
+# Desarrollo local. Cada contenedor, imagen y volumen lleva nombre propio `palrequest-*`.
+name: palrequest
+
+services:
+  dev:
+    build:
+      context: .
+      target: dev
+    image: palrequest-dev
+    container_name: palrequest-dev
+    ports:
+      - '${PORT:-8788}:8787'
+    volumes:
+      - .:/app
+      # node_modules dentro del contenedor: workerd trae binarios por plataforma y los de Windows no sirven.
+      - node-modules-root:/app/node_modules
+      - node-modules-api:/app/api/node_modules
+      - wrangler-state:/app/api/.wrangler
+
+  # Único servicio que recibe credenciales de Cloudflare, y solo en tiempo de ejecución.
+  deploy:
+    profiles: [deploy]
+    build:
+      context: .
+      target: ci
+    image: palrequest-ci
+    working_dir: /app/api
+    environment:
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+
+volumes:
+  node-modules-root:
+  node-modules-api:
+  wrangler-state:
