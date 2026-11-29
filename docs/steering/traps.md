@@ -133,6 +133,12 @@ Upgrading any of these breaks something unrelated; see `tech.md` for the current
   relative imports with their `.ts` extension, while the Worker code imports without one. Keep
   `src/sync/catalog.ts` free of relative imports (packages only).
 
+## Workers runtime
+
+- **`TypeError: Illegal invocation` when calling an injected `fetch`.** workerd's `fetch` fails when
+  called as a method of another object (`deps.fetcher(url)`). Inject a wrapper,
+  `(input, init) => fetch(input, init)`, as `routes/images.ts` does.
+
 ## Running next to roundtable
 
 - **`Access is denied` on the bind mount of this repo only.** The Docker Desktop user (`elian`) was

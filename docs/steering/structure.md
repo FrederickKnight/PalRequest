@@ -54,7 +54,7 @@ When `web/` is added: a new workspace in `pnpm-workspace.yaml`, its `package.jso
 | `schemas/` | Zod DTOs and inferred types | import services or models |
 | `services/` | business rules, permissions, atomic writes (`db.batch`), R2 side effects; plain functions receiving `{ db, env, actor, now }` | import Hono, build HTTP responses |
 | `models/` | Drizzle tables, relations, inferred row types | contain logic or import other layers |
-| `db/` | `createDb(env.DB)`, once per request | - |
+| `db/` | `createDb(env.DB)`, once per request: a middleware in `app.ts` puts it in `c.var.db`, so routes pass it to services without importing `db/` | - |
 
 Direction: `routes -> schemas, services -> models, db`. ESLint `no-restricted-imports` enforces it.
 

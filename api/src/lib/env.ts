@@ -1,5 +1,10 @@
-/** Hono environment of the API: the Worker bindings typed by `wrangler types`. */
-export type AppEnv = { Bindings: Env }
+import type { Db } from '../db/client'
+
+/**
+ * Hono environment of the API: the Worker bindings typed by `wrangler types`, plus the per-request
+ * Drizzle client set by `createApp()`.
+ */
+export type AppEnv = { Bindings: Env; Variables: { db: Db } }
 
 export const deployEnvs = ['local', 'staging', 'production'] as const
 

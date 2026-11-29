@@ -33,6 +33,7 @@ Every target runs its container under a fixed `palrequest-*` name.
 | `make shell` | Shell inside the dev container |
 | `make test` | Run the tests once |
 | `make lint` / `make format` | Run ESLint / rewrite files with Prettier |
+| `make fix` | Rewrite files with Prettier, then apply ESLint's auto-fixes (unnecessary assertions, import style...). Run it before `make ci`; what remains needs a hand fix |
 | `make ci-lint` | The PR `lint` check on a freshly built image: typecheck, ESLint, Prettier check, migration drift check |
 | `make ci-test` | The PR `test` check on a freshly built image: tests with 100% coverage |
 | `make ci` | Both checks, one after the other |

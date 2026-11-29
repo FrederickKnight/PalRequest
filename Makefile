@@ -22,7 +22,7 @@ require-env  = $(if $(filter staging production,$(env)),,$(error Missing or inva
 require-target = $(if $(filter local staging production,$(env)),,$(error Missing or invalid env. Usage: make catalog env=local|staging|production))
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lock up down logs shell test lint format ci ci-lint ci-test types \
+.PHONY: help setup lock up down logs shell test lint format fix ci ci-lint ci-test types \
         catalog-sql catalog catalog-env migrate-create migrate-custom migrate-local migrate-status migrate-remote deploy reset
 
 help:
@@ -37,6 +37,7 @@ help:
 	$(info   test                           Run the tests once in the dev container)
 	$(info   lint                           Run ESLint in the dev container)
 	$(info   format                         Format the code with Prettier)
+	$(info   fix                            Prettier, then the auto-fixable ESLint rules; run it before make ci)
 	$(info   ci-lint                        PR check "lint": typecheck, ESLint, Prettier, migration drift)
 	$(info   ci-test                        PR check "test": tests with 100% coverage)
 	$(info   ci                             Both PR checks, one after the other)
@@ -80,6 +81,9 @@ lint:
 
 format:
 	$(RUN) --name palrequest-format dev $(PM) format
+
+fix:
+	$(RUN) --name palrequest-fix dev $(PM) fix
 
 ci-lint:
 	$(COMPOSE_CI) run --rm --build --name palrequest-ci-lint lint

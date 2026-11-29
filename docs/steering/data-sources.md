@@ -50,11 +50,18 @@ palsphere.app serves its own assets (not an official API, just the paths its sit
 - Elements: `https://palsphere.app/assets/elements/{element lowercased}.png`. All 9 elements answer 200.
 
 Self-filling cache in R2 (`IMAGES` binding), served by `GET /img/pals/:codename` and
-`GET /img/elements/:element`:
-1. Validate the parameter (`^[a-z0-9_]+$`).
-2. Object `pals/{codename}.webp` in R2 -> serve it with a long `Cache-Control`.
-3. Otherwise fetch it from palsphere (generic, identifiable User-Agent), store it in R2, serve it.
-4. On failure, redirect to the placeholder without storing anything, so it is retried later.
+`GET /img/elements/:element` (`api/src/services/images.ts`):
+1. Validate the parameter: a lowercased codename (`^[a-z0-9_]+$`) or one of the 9 elements -> else `400`.
+2. A Pal must exist in the `pals` table (active or not) -> else `404 pal_not_found`. Nobody can make
+   the Worker download and store arbitrary files.
+3. Object `pals/{codename}.webp` / `elements/{element}.png` in R2 -> serve it with
+   `Cache-Control: public, max-age=31536000, immutable`.
+4. Otherwise fetch it from palsphere (generic, identifiable User-Agent). Only a `200` with the expected
+   content type (`image/webp`, `image/png`) is stored in R2 and served: palsphere answers a missing
+   image with an HTML 404 page.
+5. On any failure, `302` to `/img/placeholder.svg` with `Cache-Control: no-store` and nothing stored,
+   so the next request retries. The placeholder is an inline SVG served by the Worker (no static
+   assets yet), cached for a day.
 
 Rules: the frontend never hotlinks palsphere; every image is downloaded from palsphere once.
 Total size is about 10 MB, well inside the R2 free tier.

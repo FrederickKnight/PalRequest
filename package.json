@@ -7,6 +7,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "fix": "pnpm --filter @palrequest/api types && prettier --write . && eslint --fix .",
     "test": "pnpm -r test",
     "coverage": "pnpm -r coverage",
     "ci:lint": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm check-migrations",
