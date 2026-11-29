@@ -20,3 +20,4 @@
 
 # Generado por `wrangler types`; el typecheck lo regenera dentro de la imagen
 **/worker-configuration.d.ts
+

@@ -9,6 +9,7 @@ APP_DIR     ?= /app
 D1          ?= DB
 NODE_IMAGE  ?= node:22-bookworm-slim
 version     ?= manual
+CATALOG_SQL ?= .catalog/catalog.sql
 
 RUN             = $(COMPOSE) run --rm
 WRANGLER        = $(RUN) --name palrequest-wrangler -w $(APP_DIR)/api dev $(PM) exec wrangler
@@ -18,10 +19,11 @@ WRANGLER_DEPLOY = $(COMPOSE) --profile deploy run --rm --build --name palrequest
 # Aborta antes de ejecutar nada si falta un argumento o no es válido.
 require-name = $(if $(name),,$(error Missing name. Usage: make $@ name=add_users))
 require-env  = $(if $(filter staging production,$(env)),,$(error Missing or invalid env. Usage: make $@ env=staging|production))
+require-target = $(if $(filter local staging production,$(env)),,$(error Missing or invalid env. Usage: make catalog env=local|staging|production))
 
 .DEFAULT_GOAL := help
-.PHONY: help setup lock up down logs shell test lint format ci ci-lint ci-test types \
-        migrate-create migrate-custom migrate-local migrate-status migrate-remote deploy reset
+.PHONY: help setup lock up down logs shell test lint format fix ci ci-lint ci-test types \
+        catalog-sql catalog catalog-env migrate-create migrate-custom migrate-local migrate-status migrate-remote deploy reset
 
 help:
 	$(info Usage: make <target>)
@@ -35,10 +37,13 @@ help:
 	$(info   test                           Run the tests once in the dev container)
 	$(info   lint                           Run ESLint in the dev container)
 	$(info   format                         Format the code with Prettier)
+	$(info   fix                            Prettier, then the auto-fixable ESLint rules; run it before make ci)
 	$(info   ci-lint                        PR check "lint": typecheck, ESLint, Prettier, migration drift)
 	$(info   ci-test                        PR check "test": tests with 100% coverage)
 	$(info   ci                             Both PR checks, one after the other)
 	$(info   types                          Regenerate the typed bindings (wrangler types))
+	$(info   catalog-sql                    Download palsphere-data and write api/.catalog/catalog.sql plus JSON to inspect)
+	$(info   catalog env=<target>           Regenerate the catalog SQL and load it into the local, staging or production D1)
 	$(info   migrate-create name=x          Generate a migration from the Drizzle models)
 	$(info   migrate-custom name=x          Create an empty migration for hand-written SQL)
 	$(info   migrate-local                  Apply pending migrations to the local D1)
@@ -77,6 +82,9 @@ lint:
 format:
 	$(RUN) --name palrequest-format dev $(PM) format
 
+fix:
+	$(RUN) --name palrequest-fix dev $(PM) fix
+
 ci-lint:
 	$(COMPOSE_CI) run --rm --build --name palrequest-ci-lint lint
 
@@ -85,6 +93,17 @@ ci-test:
 
 # Prerrequisitos en lugar de `&&`: portable a cmd.exe y se detiene en el primer fallo.
 ci: ci-lint ci-test
+
+catalog-sql:
+	$(RUN) --name palrequest-catalog -w $(APP_DIR)/api dev $(PM) catalog
+
+# catalog-env va primero: si falta env, falla antes de bajar nada. El deploy service lee el SQL de su
+# imagen (--build), así que catalog-sql tiene que correr antes en el mismo make.
+catalog: catalog-env catalog-sql
+	$(if $(filter local,$(env)),$(WRANGLER) d1 execute $(D1) --local --file $(CATALOG_SQL),$(WRANGLER_DEPLOY) d1 execute $(D1) --remote --env $(env) --file $(CATALOG_SQL) --yes)
+
+catalog-env:
+	$(require-target)
 
 types:
 	$(RUN) --name palrequest-wrangler -w $(APP_DIR)/api dev $(PM) types

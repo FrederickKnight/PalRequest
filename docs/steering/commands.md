@@ -33,10 +33,13 @@ Every target runs its container under a fixed `palrequest-*` name.
 | `make shell` | Shell inside the dev container |
 | `make test` | Run the tests once |
 | `make lint` / `make format` | Run ESLint / rewrite files with Prettier |
+| `make fix` | Rewrite files with Prettier, then apply ESLint's auto-fixes (unnecessary assertions, import style...). Run it before `make ci`; what remains needs a hand fix |
 | `make ci-lint` | The PR `lint` check on a freshly built image: typecheck, ESLint, Prettier check, migration drift check |
 | `make ci-test` | The PR `test` check on a freshly built image: tests with 100% coverage |
 | `make ci` | Both checks, one after the other |
 | `make types` | Regenerate typed bindings (`wrangler types`, typed from `.dev.vars.example`) |
+| `make catalog-sql` | Download palsphere-data, validate and normalise it, and write `api/.catalog/catalog.sql` plus `pals.json` / `passives.json` to inspect (ignored). Touches no database |
+| `make catalog env=<local|staging|production>` | `catalog-sql`, then apply the SQL to that target's D1 (`local` uses the dev container; the others use `.env` credentials). Idempotent; run it after a game patch, once the target's migrations are applied |
 | `make migrate-create name=<snake_case>` | Generate a migration from the Drizzle models (`drizzle-kit generate`) |
 | `make migrate-custom name=<snake_case>` | Empty SQL migration for hand-written changes (write the SQL on a new line below the comment) |
 | `make migrate-local` | Apply pending migrations to the local (emulated) D1 |

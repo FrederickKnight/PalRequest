@@ -1,7 +1,7 @@
 ---
 title: Tech stack and Cloudflare limits
-description: Stack (Hono on Workers, D1 with Drizzle, R2, Cron Triggers, React SPA as static assets) and tooling, version pins that are constraints, the Workers Free and R2 limits that shape the design (shared with roundtable on the same account), how D1 is accessed, and the Docker dev/CI setup.
-when: When writing code, designing storage, the sync or the image cache, estimating usage against the Free plan, configuring wrangler, or touching Docker/CI.
+description: Stack (Hono on Workers, D1 with Drizzle, R2, React SPA as static assets, catalog loaded by hand) and tooling, version pins that are constraints, the Workers Free and R2 limits that shape the design (shared with roundtable on the same account), how D1 is accessed, and the Docker dev/CI setup.
+when: When writing code, designing storage, the sync or the image cache, the catalog load, estimating usage against the Free plan, configuring wrangler, or touching Docker/CI.
 inclusion: on-demand
 ---
 
@@ -9,10 +9,9 @@ inclusion: on-demand
 
 | Piece | Purpose |
 |---|---|
-| Hono on Workers | HTTP API, image proxy, cron handler |
+| Hono on Workers | HTTP API, image proxy |
 | D1 + Drizzle ORM | Source of truth: pals, passives, users, invites, sessions, requests. Drizzle defines the models and generates migrations (D10) |
 | R2 (`IMAGES`) | Cached Pal portraits and element icons (D14) |
-| Cron Trigger | Daily data sync from palsphere-data (`data-sources.md`) |
 | Static assets | React SPA (Vite) served by the same Worker (D1). Not set up yet: arrives with the first UI phase |
 | KV | Not used. Only if sessions or caching need it, with a new decision |
 
@@ -31,7 +30,6 @@ On Free, exceeding a limit makes that operation **fail** until 00:00 UTC; it is 
 | Service | Free limit |
 |---|---|
 | Workers | 100,000 requests/day (then error 1027); 10 ms CPU per invocation; 50 external + 1,000 Cloudflare subrequests per invocation |
-| Cron Triggers | 5 per account |
 | D1 | 5 M rows read/day, 100 k rows written/day, 5 GB total |
 | Static assets | Requests are free and unlimited; up to 20,000 files, 25 MiB each |
 | R2 (free tier) | 10 GB-month storage, 1 M Class A (writes) and 10 M Class B (reads) per month, no egress cost |
@@ -41,8 +39,9 @@ the free tier instead of failing. Expected use is about 10 MB and a few thousand
 
 Rules:
 - Images are served with a long `Cache-Control` so browsers do not ask the Worker again.
-- The sync only writes to D1 when the manifest `revision` changed.
-- Mind the CPU and subrequest limits in the sync (`data-sources.md`).
+- The catalog is never parsed by the Worker: parsing `species.json` and `skills.json` takes about 20 ms
+  of CPU, twice the Free limit (D19). `make catalog` does it on the author's machine and writes D1
+  through wrangler.
 - No product that requires Workers Paid (Queues, Containers...) without a new decision.
 - GitHub Actions: private repo on GitHub Free has 2,000 min/month, shared with roundtable; keep the
   spending limit at $0.

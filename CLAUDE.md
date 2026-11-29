@@ -1,7 +1,7 @@
 # PalRequest
 
 Private breeding-request site for a Palworld dedicated server group, on Cloudflare (Hono on Workers,
-D1 with Drizzle, R2, Cron Triggers, React SPA served as static assets from the same Worker).
+D1 with Drizzle, R2, React SPA served as static assets from the same Worker).
 
 ## Language conventions
 

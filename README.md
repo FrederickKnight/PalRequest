@@ -2,9 +2,10 @@
 
 Private breeding-request site for the friends of a Palworld dedicated server. Friends ask for a Pal with
 up to 4 passive skills; the admin breeds it and moves the request through its statuses until it is
-delivered. Runs 100% on Cloudflare (Hono on Workers, D1 with Drizzle, R2, Cron Triggers).
+delivered. Runs 100% on Cloudflare (Hono on Workers, D1 with Drizzle, R2). The Pal catalog is loaded
+by hand with `make catalog env=<target>` after a game patch.
 
-> Status: foundations (tooling, steering docs, `/health`, error envelope, validation, D1 client); no product feature yet.
+> Status: foundations plus the Pal catalog (`pals`, `passives`, `meta`) and its manual load.
 
 ## Deploy targets
 
@@ -46,9 +47,10 @@ Details: `docs/steering/git-workflow.md`. Commit messages: `docs/steering/commit
    `env.staging` / `env.production`.
 3. **First deploy:** `make migrate-remote env=staging`, `make deploy env=staging`, and the same with
    `env=production`.
-4. **Custom domains:** dashboard -> Workers & Pages -> each Worker -> Settings -> Domains & Routes ->
+4. **Catalog:** `make catalog env=staging` and `make catalog env=production` (again after each game patch).
+5. **Custom domains:** dashboard -> Workers & Pages -> each Worker -> Settings -> Domains & Routes ->
    Add -> Custom domain.
-5. **GitHub:** repository secrets `CLOUDFLARE_API_TOKEN` (the CI token) and `CLOUDFLARE_ACCOUNT_ID`;
+6. **GitHub:** repository secrets `CLOUDFLARE_API_TOKEN` (the CI token) and `CLOUDFLARE_ACCOUNT_ID`;
    create the `staging` branch from `main`.
 
 ## Credits
