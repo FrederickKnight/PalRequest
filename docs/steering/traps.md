@@ -126,8 +126,12 @@ Upgrading any of these breaks something unrelated; see `tech.md` for the current
   `codename` field (active skills do).
 - **`innatePassives` does not match passive ids.** In `species.json` it lists passive **names**
   (`"Earth Emperor"`), so it has to be resolved through `passiveSkills[].name`.
-- **The sync never runs although the game was patched.** Compare the manifest `revision`, not
-  `game.version`: palsphere re-extracts within the same game version.
+- **`data_version` changed but the game did not.** It is the manifest `revision`, not `game.version`:
+  palsphere re-extracts within the same game version, so a reload may bring a new version with the
+  same game build.
+- **`scripts/catalog.ts` fails with `ERR_MODULE_NOT_FOUND` for a file in `src/`.** Node only loads
+  relative imports with their `.ts` extension, while the Worker code imports without one. Keep
+  `src/sync/catalog.ts` free of relative imports (packages only).
 
 ## Running next to roundtable
 

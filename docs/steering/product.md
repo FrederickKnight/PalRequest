@@ -1,6 +1,6 @@
 ---
 title: Product
-description: What PalRequest is, who uses it, initial scope (accounts, requests with up to 4 passives, 5 active per user, admin queue, automatic game data and images), attribution rules and what is out of scope.
+description: What PalRequest is, who uses it, initial scope (accounts, requests with up to 4 passives, 5 active per user, admin queue, game data loaded by hand after a patch, automatic images), attribution rules and what is out of scope.
 when: Always. Base context for any task.
 inclusion: always
 ---
@@ -29,8 +29,9 @@ exist). Passive lists from before 1.0 are outdated.
 - My requests: list with status; a friend can cancel their own request.
 - Admin queue: every request, filterable by status and user, quick status change, a link per request to
   open the Pal in PalBreed (the admin's planning tool).
-- Admin: invitations, active data version and a "sync now" button.
-- Pals, passives and images update themselves after a game patch (`data-sources.md`).
+- Admin: invitations and the active data version.
+- After a game patch the admin reloads Pals and passives with one command (`make catalog`, D19);
+  images fill themselves on first use (`data-sources.md`).
 - English only for now (D15).
 
 ## Attribution (required by the data license)

@@ -9,7 +9,7 @@ inclusion: on-demand
 
 ## Entities
 ```
-pal (synced)        passive (synced)
+pal (catalog)       passive (catalog)
    ^                    ^
    |                    | 0..4, distinct, ordered by slot
 request -------- request_passive
@@ -17,7 +17,7 @@ request -------- request_passive
 user (friend | admin) -- session
    |
 invite (created by an admin, used once by a new friend)
-meta (data_version, last_sync_at)
+meta (data_version, game_version, last_sync_at)
 ```
 
 ## Requests
@@ -33,11 +33,11 @@ Status values are English identifiers (D9); the UI shows them in English too (D1
 
 - **At most 5 active requests per user.** Checked in the service to answer a friendly error, and
   guaranteed by two database triggers (on insert, and on an update that reactivates a request).
-- A request asks for one **breedable** Pal (`isBreedable`), up to **4 passives**, never repeated
+- A request asks for one active Pal (the table only holds breedable ones), up to **4 passives**, never repeated
   (game rules: 0-4 passives, no duplicates), a gender preference (`male | female | any`) and a note.
 - Which passives may be requested: open rule (`decisions.md`). The data has no "inheritable" flag.
 - Every request stores the `data_version` it was created with.
-- Synced rows are never deleted: a Pal or passive that disappears upstream gets `active = 0`, so old
+- Catalog rows are never deleted: a Pal or passive that disappears upstream gets `active = 0`, so old
   requests still resolve.
 
 ## Users and auth
@@ -49,15 +49,15 @@ Status values are English identifiers (D9); the UI shows them in English too (D1
 
 ## Schema draft
 The draft from the project brief, adapted to the repo conventions (D9): UUIDv7 `TEXT` ids for users,
-invites, sessions and requests; epoch ms `INTEGER` dates (`*_at`); English status values. Synced tables
-keep the upstream key (`pals.codename` lowercased, `passives.id` as is). The final schema is decided in
-the phase that builds it.
+invites, sessions and requests; epoch ms `INTEGER` dates (`*_at`); English status values. Catalog tables
+keep the upstream key (`pals.codename` lowercased, `passives.id` as is). The catalog tables (`meta`, `pals`,
+`passives`) are built (`api/src/models/catalog.ts`); the rest is decided when it is built.
 
 | Table | Key | Notes |
 |---|---|---|
-| `meta` | `key` | `data_version`, `last_sync_at` |
-| `pals` | `codename` | `paldeck_no`, `name`, `element1`, `element2`, `breedable`, `active`, `data_version` |
-| `passives` | `id` | `name`, `rank` (-3..5), `description`, `availability`, `active`, `data_version` |
+| `meta` | `key` | `data_version`, `game_version`, `last_sync_at` |
+| `pals` | `codename` | breedable Pals only (D19): `slug`, `name`, `paldeck_no`, `element1`, `element2` (both nullable), `combi_rank`, `innate_passive_ids` (JSON), `active`, `data_version`, `updated_at` |
+| `passives` | `id` | `slug`, `name`, `description`, `rank` (-3..5), `availability` (JSON), `active`, `data_version`, `updated_at` |
 | `users` | `id` | `username` (unique, `COLLATE NOCASE`), `password_hash`, `role`, `created_at` |
 | `invites` | `code` | `created_by`, `used_by`, `expires_at` |
 | `sessions` | `id` (token hash) | `user_id`, `expires_at` |

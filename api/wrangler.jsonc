@@ -22,10 +22,6 @@
       "bucket_name": "palrequest-images-local",
     },
   ],
-  // Sincronización diaria con palsphere-data; en local se dispara a mano.
-  "triggers": {
-    "crons": ["0 6 * * *"],
-  },
   "vars": {
     "DEPLOY_ENV": "local",
     "VERSION": "dev",
@@ -49,9 +45,6 @@
           "bucket_name": "palrequest-images-stg",
         },
       ],
-      "triggers": {
-        "crons": ["0 6 * * *"],
-      },
       "vars": {
         "DEPLOY_ENV": "staging",
         "VERSION": "unknown",
@@ -73,9 +66,6 @@
           "bucket_name": "palrequest-images",
         },
       ],
-      "triggers": {
-        "crons": ["0 6 * * *"],
-      },
       "vars": {
         "DEPLOY_ENV": "production",
         "VERSION": "unknown",

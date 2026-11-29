@@ -19,3 +19,6 @@ Thumbs.db
 
 # Tipos de bindings generados por `wrangler types`
 api/worker-configuration.d.ts
+
+# Salida de `make catalog-sql`: SQL y JSON generados desde palsphere
+.catalog/

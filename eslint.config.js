@@ -33,6 +33,7 @@ export default tseslint.config(
       '**/.wrangler/',
       '**/dist/',
       '**/worker-configuration.d.ts',
+      '**/.catalog/',
     ],
   },
   js.configs.recommended,
