@@ -1,6 +1,6 @@
 ---
 title: Domain model
-description: Entities (pal, passive, user, invite, session, request), request statuses and which count as active, the 5-active limit and where it is enforced, passive rules per request, data versioning, and a draft of the schema adapted to the repo conventions.
+description: Entities (pal, passive, user, invite, session, request), request statuses (pending, in_progress, completed, cancelled), editing rules and which count as active, the 5-active limit and where it is enforced, passive rules per request, data versioning, and a draft of the schema adapted to the repo conventions.
 when: When working on the schema, requests, statuses, passives validation, auth, invitations or the admin queue.
 inclusion: on-demand
 ---
@@ -23,19 +23,27 @@ meta (data_version, game_version, last_sync_at)
 ## Requests
 | Status | Counts as active | Who sets it |
 |---|---|---|
-| `pending` | yes | created by a friend |
-| `in_progress` | yes | admin |
-| `ready` | no | admin |
-| `delivered` | no | admin |
-| `cancelled` | no | the friend (own request) or the admin |
+| `pending` | yes | created by a friend; the owner can still edit it |
+| `in_progress` | yes | the admin (start) |
+| `completed` | no | the admin (complete) |
+| `cancelled` | no | the friend (own request, while active) or the admin |
 
-Status values are English identifiers (D9); the UI shows them in English too (D15).
+Statuses and editing rules: D23. Status values are English identifiers (D9); the UI shows them in English too (D15).
 
-- **At most 5 active requests per user.** Checked in the service to answer a friendly error, and
+- **Editing:** the owner can change the Pal, passives, gender and note only while the request is
+  `pending`; once the admin starts it, it is fixed.
+- **The admin** can set any status; moving a request back to an active status counts against the limit.
+- **API:** `GET /api/v1/catalog/pals|passives`, `POST /api/v1/requests`, `GET /api/v1/requests/mine`,
+  `PUT /api/v1/requests/:id`, `POST /api/v1/requests/:id/cancel`; admin: `GET /api/v1/admin/requests`
+  (`?status=`, `?userId=`) and `POST /api/v1/admin/requests/:id/status`. Errors: `pal_not_found`,
+  `passive_not_found` (400), `request_not_found` (404), `active_limit_reached`, `request_not_editable`,
+  `request_not_cancellable` (409).
+- **At most 5 active (not finished) requests per user.** Checked in the service to answer a friendly error, and
   guaranteed by two database triggers (on insert, and on an update that reactivates a request).
 - A request asks for one active Pal (the table only holds breedable ones), up to **4 passives**, never repeated
-  (game rules: 0-4 passives, no duplicates), a gender preference (`male | female | any`) and a note.
-- Which passives may be requested: open rule (`decisions.md`). The data has no "inheritable" flag.
+  (game rules: a Pal has at most 4 passives, no duplicates), a gender preference (`male | female | any`)
+  and a note of at most 500 characters.
+- Any active passive of the catalog may be requested (D22); the admin judges whether it is possible.
 - Every request stores the `data_version` it was created with.
 - Catalog rows are never deleted: a Pal or passive that disappears upstream gets `active = 0`, so old
   requests still resolve.
@@ -64,7 +72,7 @@ Status values are English identifiers (D9); the UI shows them in English too (D1
 The draft from the project brief, adapted to the repo conventions (D9): UUIDv7 `TEXT` ids for users,
 invites, sessions and requests; epoch ms `INTEGER` dates (`*_at`); English status values. Catalog tables
 keep the upstream key (`pals.codename` lowercased, `passives.id` as is). The catalog tables (`meta`, `pals`,
-`passives`) are built (`api/src/models/catalog.ts`), and so are the account tables (`api/src/models/accounts.ts`); the rest is decided when it is built.
+`passives`) are built (`api/src/models/catalog.ts`), the account tables (`api/src/models/accounts.ts`) and the request tables (`api/src/models/requests.ts`).
 
 | Table | Key | Notes |
 |---|---|---|
@@ -74,5 +82,5 @@ keep the upstream key (`pals.codename` lowercased, `passives.id` as is). The cat
 | `users` | `id` | `username`, `username_key` (unique, lowercased), `password_hash`, `role`, `invite_id` (unique, nullable: only the setup admin has none), `created_at` |
 | `invites` | `id` (token hash) | `created_by`, `used_at` (nullable), `expires_at`, `created_at`; who used it comes from `users.invite_id` |
 | `sessions` | `id` (token hash) | `user_id` (cascade delete), `expires_at`, `created_at` |
-| `requests` | `id` | `user_id`, `pal_codename`, `gender_pref`, `note`, `status`, `data_version`, `created_at`, `updated_at`; index `(user_id, status)` |
-| `request_passives` | `(request_id, passive_id)` | `slot` 1..4, unique per request, cascade delete |
+| `requests` | `id` | `user_id`, `pal_codename` (FK `pals`), `gender`, `note` (max 500, trimmed), `status`, `data_version`, `created_at`, `updated_at`; index `(user_id, status)`; triggers `requests_active_limit_insert` / `_update` |
+| `request_passives` | `(request_id, passive_id)` | `slot` 1..4 (unique per request, the order picked), FK `passives`, cascade delete with its request |

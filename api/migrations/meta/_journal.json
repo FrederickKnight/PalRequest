@@ -15,6 +15,20 @@
       "when": 1795989823071,
       "tag": "0001_add_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795995480604,
+      "tag": "0002_add_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795995517744,
+      "tag": "0003_add_active_limit_triggers",
+      "breakpoints": true
     }
   ]
 }

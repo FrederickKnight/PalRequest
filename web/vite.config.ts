@@ -20,6 +20,8 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['test/**/*.test.{ts,tsx}'],
     setupFiles: ['./test/setup.ts'],
+    // Mismo margen que en api/: con la cobertura activa y la máquina cargada, 5 s se queda corto.
+    testTimeout: 15_000,
     coverage: {
       // v8 y no istanbul (a diferencia de api/, donde workerd obliga a istanbul): istanbul añadía en
       // cada pasada, a un archivo al azar, una segunda copia instrumentada sobre el JSX compilado que

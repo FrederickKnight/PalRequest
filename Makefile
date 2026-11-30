@@ -15,6 +15,9 @@ RUN             = $(COMPOSE) run --rm
 WRANGLER        = $(RUN) --name palrequest-wrangler -w $(APP_DIR)/api dev $(PM) exec wrangler
 DRIZZLE         = $(RUN) --name palrequest-migrate -w $(APP_DIR)/api dev $(PM) exec drizzle-kit
 WRANGLER_DEPLOY = $(COMPOSE) --profile deploy run --rm --build --name palrequest-deploy deploy $(PM) exec wrangler
+# La imagen ci define CI=true y wrangler se niega entonces a preguntar nada; secret put necesita
+# preguntar el valor, así que aquí se anula (CI=false, que ci-info no cuenta como CI).
+WRANGLER_ASK    = $(COMPOSE) --profile deploy run --rm --build -e CI=false --name palrequest-secret deploy $(PM) exec wrangler
 
 # Aborta antes de ejecutar nada si falta un argumento o no es válido.
 require-name = $(if $(name),,$(error Missing name. Usage: make $@ name=add_users))
@@ -133,7 +136,7 @@ migrate-remote:
 secret:
 	$(require-env)
 	$(require-name)
-	$(WRANGLER_DEPLOY) secret put $(name) --env $(env)
+	$(WRANGLER_ASK) secret put $(name) --env $(env)
 
 deploy:
 	$(require-env)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, apiFetch, errorText, getHealth, sendJson } from '../../src/lib/api'
-import { healthBody, stubFetchJson, stubFetchText } from '../helpers/fetch'
+import { ApiError, apiFetch, errorText, sendJson } from '../../src/lib/api'
+import { stubFetchJson, stubFetchText } from '../helpers/fetch'
 
 describe('apiFetch', () => {
   it('returns the JSON body of a 2xx answer and forwards the request init', async () => {
@@ -96,14 +96,5 @@ describe('errorText', () => {
 
   it('says the server could not be reached for anything that is not an ApiError', () => {
     expect(errorText(new TypeError('Failed to fetch'))).toBe('Could not reach the server')
-  })
-})
-
-describe('getHealth', () => {
-  it('reads GET /health', async () => {
-    const fetchMock = stubFetchJson(healthBody)
-
-    await expect(getHealth()).resolves.toEqual(healthBody)
-    expect(fetchMock).toHaveBeenCalledWith('/health', undefined)
   })
 })

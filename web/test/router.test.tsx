@@ -3,7 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { routes } from '../src/router'
 import { SessionProvider } from '../src/session/SessionProvider'
-import { apiError, healthBody, json, stubApi } from './helpers/fetch'
+import { apiError, json, stubApi } from './helpers/fetch'
 import { admin, friend } from './helpers/session'
 
 // Integración: rutas reales con el SessionProvider real y la API simulada.
@@ -11,7 +11,8 @@ function renderAppAt(path: string, me: () => Response, setupNeeded = false) {
   stubApi({
     'GET /api/v1/me': me,
     'GET /api/v1/setup': () => json({ needed: setupNeeded }),
-    'GET /health': () => json(healthBody),
+    'GET /api/v1/requests/mine': () => json({ requests: [], active: 0, limit: 5 }),
+    'GET /api/v1/admin/requests': () => json([]),
     'GET /api/v1/admin/invites': () => json([]),
   })
   render(
@@ -44,10 +45,16 @@ describe('routes', () => {
     expect(await screen.findByRole('button', { name: 'Create account' })).toBeInTheDocument()
   })
 
-  it('shows the home page to a signed-in friend', async () => {
+  it('shows a signed-in friend their requests', async () => {
     renderAppAt('/', () => json(friend))
 
-    expect(await screen.findByText('Hi, alice.')).toBeInTheDocument()
+    expect(await screen.findByText('No requests yet.')).toBeInTheDocument()
+  })
+
+  it('shows the request queue to an admin', async () => {
+    renderAppAt('/admin/requests', () => json(admin))
+
+    expect(await screen.findByText('No requests.')).toBeInTheDocument()
   })
 
   it('shows the invites page to an admin', async () => {

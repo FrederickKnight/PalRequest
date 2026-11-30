@@ -5,7 +5,7 @@ up to 4 passive skills; the admin breeds it and moves the request through its st
 delivered. Runs 100% on Cloudflare (Hono on Workers, D1 with Drizzle, R2). The Pal catalog is loaded
 by hand with `make catalog env=<target>` after a game patch.
 
-> Status: foundations, the Pal catalog, the R2 image cache, the React SPA shell and accounts with invites. Next: requests. See `docs/steering/roadmap.md`.
+> Status: foundations, the Pal catalog, the R2 image cache, the React SPA shell, accounts with invites, requests and the admin queue. Next: first deploy. See `docs/steering/roadmap.md`.
 
 ## Deploy targets
 

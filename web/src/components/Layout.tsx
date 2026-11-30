@@ -14,12 +14,23 @@ function UserMenu() {
   }
   return (
     <nav className="flex gap-4">
-      <span>{state.user.username}</span>
+      <Link to="/" className="underline">
+        My requests
+      </Link>
+      <Link to="/requests/new" className="underline">
+        New request
+      </Link>
       {state.user.role === 'admin' && (
-        <Link to="/admin/invites" className="underline">
-          Invites
-        </Link>
+        <>
+          <Link to="/admin/requests" className="underline">
+            Queue
+          </Link>
+          <Link to="/admin/invites" className="underline">
+            Invites
+          </Link>
+        </>
       )}
+      <span>{state.user.username}</span>
       <button type="button" className="underline" onClick={() => void onSignOut()}>
         Log out
       </button>

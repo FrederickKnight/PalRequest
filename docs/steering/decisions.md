@@ -1,6 +1,6 @@
 ---
 title: Decision log
-description: Decisions taken and their rationale (including what was rejected), plus open questions (which passives can be requested, PalBreed link format, domains).
+description: Decisions taken and their rationale (including what was rejected), plus open questions (PalBreed link format, domains).
 when: Before proposing a change to architecture or anything already decided, and when closing a new decision (add it here).
 inclusion: on-demand
 ---
@@ -19,7 +19,7 @@ D2 to D12 adopt roundtable's equivalents (`../roundtable/docs/steering/decisions
 | D6 | `make` is the single entry point for repeated commands; recipes portable to `cmd.exe` | Host needs only Docker + make | npm scripts on the host; shell scripts |
 | D7 | Commit messages `type[scope]:short message`, blank line, one-line long message (`commits.md`) | Author's convention | Conventional Commits |
 | D8 | Tooling: pnpm workspaces, Vitest with `@cloudflare/vitest-pool-workers` + Istanbul, ESLint + Prettier, Zod with `@hono/zod-validator` | Tests run in the real runtime | npm/yarn; Jest; Biome |
-| D9 | API conventions: `/api/v1`; UUIDv7 `TEXT` ids; epoch ms `INTEGER` dates, ISO 8601 UTC in the API; errors as `{ error: { code, message } }`; English status values (`pending`, `in_progress`, `ready`, `delivered`, `cancelled`) | Same as roundtable; identifiers are English | The brief's `INTEGER` autoincrement ids, `datetime('now')` and Spanish status values |
+| D9 | API conventions: `/api/v1`; UUIDv7 `TEXT` ids; epoch ms `INTEGER` dates, ISO 8601 UTC in the API; errors as `{ error: { code, message } }`; English status values (the request statuses are in D23) | Same as roundtable; identifiers are English | The brief's `INTEGER` autoincrement ids, `datetime('now')` and Spanish status values |
 | D10 | API code in layers `routes/` -> `services/` -> `models/` (Drizzle) plus `schemas/`; drizzle-kit generates migrations, triggers are hand-written | Typed models as the schema source; CI catches drift | Hand-written SQL with repositories |
 | D11 | Two PR checks, `lint` and `test`, as parallel jobs over the CI compose stack | Clearer failures | One sequential check |
 | D12 | Every phase's `tasks.md` ends with a `## Waves` JSON block (`docs/phases/README.md`) | Ordered, testable steps | Prose waves |
@@ -33,11 +33,9 @@ D2 to D12 adopt roundtable's equivalents (`../roundtable/docs/steering/decisions
 
 | D20 | Accounts with username + password. A new user registers with a single-use invite token created by the admin from the UI; the very first account (the admin) is created on a setup screen that only works while no user exists and asks for the `SETUP_TOKEN` Worker secret. Password hashed with PBKDF2 (WebCrypto), session in a cookie | Simplest flow for a small group, no external app or redirect URIs to manage. Discord can be linked to an account later if an integration needs it | Discord OAuth (app registration, a redirect URI and a secret per target, for no gain yet); Discord OAuth gated by guild membership; creating the first admin and the invites with a script (the admin wants to do it from the UI) |
 | D21 | Web stack: React 19 + Vite, React Router 7 in library mode, Tailwind CSS 4, Vitest + jsdom + Testing Library at 100% coverage with the `v8` provider (istanbul duplicated functions of the compiled JSX, `traps.md`). The look stays minimal (no brand colours, effects or animations) until a visual design is chosen. In dev one container runs wrangler and Vite together, Vite forwarding `/api`, `/img` and `/health` | React was already chosen (D1). Library-mode routing is enough for a small SPA served as static assets; Tailwind keeps chips, cards and tables quick to style without hand-written CSS. One container means one `pnpm install` over the shared `node_modules` volumes | React Router framework mode or TanStack Router (more setup for no gain here); CSS Modules or plain CSS; a separate Compose service for Vite (two concurrent installs on the same volumes) |
+| D22 | Every active passive of the catalog (110) can be requested; the admin judges whether a combination is possible when working the queue | The data has no "inheritable" flag, and restricting to passives with an `availability` plus innates would block 28, among them Legend and the element Emperors that can probably be inherited. The queue is the admin's own, so an impossible request costs a cancel, not a bug | Only `availability` + innate passives (blocks valid ones); a hand-made blocklist (to maintain after every patch) |
+| D23 | Request statuses are `pending`, `in_progress`, `completed` and `cancelled`; the 5-request limit counts the ones not finished (`pending` + `in_progress`). The owner can edit a request while it is `pending`; the admin moves it with one click (start, complete) | The admin works one request at a time and hands it over in game: a separate `ready` and `delivered` added a click with no meaning. Editing stops once the admin has started, so a friend cannot change a Pal being bred | The brief's `pending`, `in_progress`, `ready`, `delivered`, `cancelled`; editing at any status |
 
 ## Open questions
-- **Requestable passives:** the data has no "inheritable" flag. Allowing only passives with an
-  `availability` plus the Pal's innate ones would block 28, among them Legend and the element
-  "Emperor" passives, which can probably be inherited by breeding. Options: allow all 110 and let the
-  admin judge, or a hand-made blocklist. Decided with requests.
 - **PalBreed link:** URL format of palbreed.com for a given Pal, not checked yet.
 - **Domains:** `palrequest(-stg).jfknight.dev` is a proposal; confirm before the first deploy.

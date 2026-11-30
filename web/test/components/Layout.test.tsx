@@ -31,16 +31,23 @@ describe('Layout', () => {
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
   })
 
-  it('shows a friend their name and the log out button, without the invites link', () => {
+  it('shows a friend their requests links, name and log out, without the admin links', () => {
     renderLayout(ready(friend))
 
     expect(screen.getByRole('navigation')).toHaveTextContent('alice')
+    expect(screen.getByRole('link', { name: 'My requests' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'New request' })).toHaveAttribute(
+      'href',
+      '/requests/new',
+    )
+    expect(screen.queryByRole('link', { name: 'Queue' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Invites' })).not.toBeInTheDocument()
   })
 
-  it('shows an admin the invites link', () => {
+  it('shows an admin the queue and invites links', () => {
     renderLayout(ready(admin))
 
+    expect(screen.getByRole('link', { name: 'Queue' })).toHaveAttribute('href', '/admin/requests')
     expect(screen.getByRole('link', { name: 'Invites' })).toHaveAttribute('href', '/admin/invites')
   })
 

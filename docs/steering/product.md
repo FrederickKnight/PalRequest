@@ -24,10 +24,11 @@ exist). Passive lists from before 1.0 are outdated.
 - Simple accounts for friends: username + password, registered with a single-use invite link (D20).
 - New request: Pal search (portrait and elements), up to 4 distinct passives shown as chips coloured by
   rank, gender preference, free-text note. Shows "X/5 active".
-- At most **5 active requests per user** (`pending` + `in_progress`); `ready`, `delivered` and `cancelled`
-  do not count.
+- At most **5 active requests per user** (`pending` + `in_progress`); `completed` and `cancelled` do not
+  count (D23).
+- A friend can edit their request while it is still `pending`.
 - My requests: list with status; a friend can cancel their own request.
-- Admin queue: every request, filterable by status and user, quick status change, a link per request to
+- Admin queue: every request, filterable by status and user, one-click status change (start, complete), a link per request to
   open the Pal in PalBreed (the admin's planning tool).
 - Admin: invitations and the active data version.
 - After a game patch the admin reloads Pals and passives with one command (`make catalog`, D19);

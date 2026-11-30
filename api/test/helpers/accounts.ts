@@ -16,6 +16,8 @@ export const db = () => createDb(testEnv.DB)
 /** Empties the account tables, children first (D1 enforces foreign keys). */
 export async function resetAccounts() {
   await testEnv.DB.batch([
+    testEnv.DB.prepare('DELETE FROM request_passives'),
+    testEnv.DB.prepare('DELETE FROM requests'),
     testEnv.DB.prepare('DELETE FROM sessions'),
     testEnv.DB.prepare('DELETE FROM invites'),
     testEnv.DB.prepare('DELETE FROM users'),

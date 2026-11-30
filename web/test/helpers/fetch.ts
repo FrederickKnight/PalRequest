@@ -48,6 +48,3 @@ export function stubApi(routes: Record<string, Handler>) {
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
-
-/** Body of a healthy `GET /health`. */
-export const healthBody = { status: 'ok', version: 'abc12345', deployEnv: 'local' }

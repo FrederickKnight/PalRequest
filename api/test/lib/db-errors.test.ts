@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isUniqueViolation } from '../../src/lib/db-errors'
+import { errorMentions, isUniqueViolation } from '../../src/lib/db-errors'
 import { db, resetAccounts, seedUser } from '../helpers/accounts'
 import { users } from '../../src/models'
 
@@ -29,5 +29,14 @@ describe('isUniqueViolation()', () => {
     expect(isUniqueViolation('UNIQUE constraint failed: users.invite_id', 'users.invite_id')).toBe(
       false,
     )
+  })
+})
+
+describe('errorMentions()', () => {
+  it('finds a text anywhere in the cause chain', () => {
+    const err = new Error('Failed query', { cause: new Error('D1_ERROR: active_limit_reached') })
+
+    expect(errorMentions(err, 'active_limit_reached')).toBe(true)
+    expect(errorMentions(err, 'something else')).toBe(false)
   })
 })

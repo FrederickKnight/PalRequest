@@ -71,6 +71,11 @@ fix in the code too, so the trap cannot come back silently.
   its store on the same disk as the project, so in a container with the repo bind-mounted at `/app` it
   writes `/app/.pnpm-store`. `make lock` passes `--store-dir /tmp/pnpm-store`, and `.pnpm-store/` is in
   `.gitignore` and `.dockerignore` in case another install creates it. Delete the folder by hand.
+- **`make secret` fails with `This command cannot be run in a non-interactive context`.** The `deploy`
+  service runs the `ci` image, which sets `CI=true`, and wrangler then refuses to prompt. `secret put`
+  has to ask for the value, so `make secret` runs with `-e CI=false` (`WRANGLER_ASK`). The other remote
+  targets keep `CI=true` on purpose: wrangler answers its own confirmations ("Ok to proceed?") with
+  yes, which is what GitHub Actions relies on.
 - **Random container names in `docker ps`.** Every container, image, volume and Compose project has a
   fixed `palrequest-*` name. Ad-hoc `docker run` needs `--name` too.
 
@@ -91,6 +96,11 @@ Upgrading any of these breaks something unrelated; see `tech.md` for the current
 
 ## TypeScript and tests
 
+- **A test that always passed times out at 5 s, usually the first one of a file.** It pays the cold
+  start of its worker (workerd with D1 and R2 in `api/`, jsdom in `web/`), and when both workspaces ran
+  their suites at once in the same container it reached 9 s. The root scripts run the workspaces one
+  after the other (`--workspace-concurrency=1`), and both configs set `testTimeout: 15_000`. A test that
+  is slow on its own is split instead (one behaviour per test, `userEvent.setup({ delay: null })`).
 - **`defineConfig(async () => ...)` does not typecheck in `vitest.config.ts`.** Use a top-level
   `await` and pass a plain object.
 - **`no-unnecessary-type-assertion` on `(await res.json()) as T`.** Workers' `Response.json` is

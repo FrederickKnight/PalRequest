@@ -60,9 +60,3 @@ export function errorText(err: unknown): string {
   }
   return 'Could not reach the server'
 }
-
-/** Body of `GET /health`. */
-export type Health = { status: 'ok'; version: string; deployEnv: string }
-
-/** Asks the Worker whether it is up, and which version and target it runs. */
-export const getHealth = () => apiFetch<Health>('/health')
