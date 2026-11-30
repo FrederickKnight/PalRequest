@@ -8,7 +8,8 @@
     "typecheck": "pnpm types && tsc --noEmit && tsc --noEmit -p scripts",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "check-migrations": "node scripts/check-migrations.ts"
+    "check-migrations": "node scripts/check-migrations.ts",
+    "catalog": "node scripts/catalog.ts"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "^0.22.0",

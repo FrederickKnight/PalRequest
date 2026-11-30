@@ -4,6 +4,7 @@ dist/
 pnpm-lock.yaml
 **/worker-configuration.d.ts
 api/migrations/meta/
+api/.catalog/
 
 # Los docs se escriben a mano: Prettier rellena las tablas hasta volverlas ilegibles en texto plano.
 *.md

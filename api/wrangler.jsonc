@@ -9,6 +9,13 @@
   "compatibility_flags": [],
   "workers_dev": false,
   "preview_urls": false,
+  // SPA de web/: los assets se sirven sin despertar al Worker; las rutas de run_worker_first van
+  // siempre a Hono. Sin esa lista, abrir /health en el navegador devolvería index.html.
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/img/*", "/health"],
+  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -22,10 +29,6 @@
       "bucket_name": "palrequest-images-local",
     },
   ],
-  // Sincronización diaria con palsphere-data; en local se dispara a mano.
-  "triggers": {
-    "crons": ["0 6 * * *"],
-  },
   "vars": {
     "DEPLOY_ENV": "local",
     "VERSION": "dev",
@@ -35,6 +38,11 @@
   "env": {
     "staging": {
       "name": "palrequest-stg",
+      "assets": {
+        "directory": "../web/dist",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": ["/api/*", "/img/*", "/health"],
+      },
       "d1_databases": [
         {
           "binding": "DB",
@@ -49,9 +57,6 @@
           "bucket_name": "palrequest-images-stg",
         },
       ],
-      "triggers": {
-        "crons": ["0 6 * * *"],
-      },
       "vars": {
         "DEPLOY_ENV": "staging",
         "VERSION": "unknown",
@@ -59,6 +64,11 @@
     },
     "production": {
       "name": "palrequest",
+      "assets": {
+        "directory": "../web/dist",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": ["/api/*", "/img/*", "/health"],
+      },
       "d1_databases": [
         {
           "binding": "DB",
@@ -73,9 +83,6 @@
           "bucket_name": "palrequest-images",
         },
       ],
-      "triggers": {
-        "crons": ["0 6 * * *"],
-      },
       "vars": {
         "DEPLOY_ENV": "production",
         "VERSION": "unknown",

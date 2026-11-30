@@ -13,6 +13,7 @@
 
 # node_modules se instala dentro del contenedor (binarios de workerd por plataforma)
 **/node_modules
+.pnpm-store
 **/.wrangler
 **/coverage
 **/dist
@@ -20,3 +21,4 @@
 
 # Generado por `wrangler types`; el typecheck lo regenera dentro de la imagen
 **/worker-configuration.d.ts
+

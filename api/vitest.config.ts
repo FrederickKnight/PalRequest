@@ -12,6 +12,7 @@ export default defineConfig({
         bindings: {
           DEPLOY_ENV: 'local',
           VERSION: 'test',
+          SETUP_TOKEN: 'test-setup-token',
           TEST_MIGRATIONS: migrations,
         },
       },
@@ -21,6 +22,9 @@ export default defineConfig({
     name: 'api',
     include: ['test/**/*.test.ts'],
     setupFiles: ['./test/setup.ts'],
+    // El primer test de cada archivo paga el arranque en frío de workerd (D1, R2): con la máquina
+    // cargada llegó a 9 s y el timeout por defecto de 5 s lo daba por fallido (traps.md).
+    testTimeout: 15_000,
     coverage: {
       provider: 'istanbul',
       include: ['src/**'],

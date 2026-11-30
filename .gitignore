@@ -8,6 +8,8 @@
 
 # Dependencias y artefactos
 node_modules/
+# Store de pnpm: lo crea en la raíz del bind mount si un install corre sin --store-dir (traps.md)
+.pnpm-store/
 dist/
 coverage/
 .wrangler/
@@ -19,3 +21,6 @@ Thumbs.db
 
 # Tipos de bindings generados por `wrangler types`
 api/worker-configuration.d.ts
+
+# Salida de `make catalog-sql`: SQL y JSON generados desde palsphere
+.catalog/
