@@ -28,7 +28,7 @@ Every target runs its container under a fixed `palrequest-*` name.
 | `make` / `make help` | List the targets |
 | `make setup` | Create `.env` and `api/.dev.vars` from their templates; never overwrites (D5) |
 | `make lock` | Regenerate `pnpm-lock.yaml` in a plain Node container, without the dev image (first time, or when the lockfile is missing or broken) |
-| `make up` / `make down` | Build if needed and start / stop the dev server on `http://localhost:8788`; local state is kept. Edits reload automatically |
+| `make up` / `make down` | Build if needed and start in the background / stop the dev servers (follow them with `make logs`): the SPA with hot reload on `http://localhost:5173` (use this one while developing) and the Worker on `http://localhost:8788` (API, images and the last SPA build); local state is kept. Edits reload automatically |
 | `make logs` | Follow the dev server logs |
 | `make shell` | Shell inside the dev container |
 | `make test` | Run the tests once |
@@ -45,6 +45,7 @@ Every target runs its container under a fixed `palrequest-*` name.
 | `make migrate-local` | Apply pending migrations to the local (emulated) D1 |
 | `make migrate-status` | List local migrations and their state |
 | `make migrate-remote env=<staging\|production>` | Apply pending migrations to that target's D1 (uses `.env` credentials) |
+| `make secret env=<staging|production> name=<NAME>` | Set a Worker secret on that target; wrangler asks for the value in the terminal (uses `.env` credentials). Every secret in `api/.dev.vars.example` must be set this way on each target before its first deploy |
 | `make deploy env=<staging\|production> [version=<sha>]` | Rebuild the image and `wrangler deploy --env` to that target (uses `.env` credentials); `version` defaults to `manual` |
 | `make reset` | Stop the stack and **delete** its volumes: local D1/R2 state and `node_modules` |
 
@@ -59,7 +60,7 @@ Overridable variables: `PM` (package manager, default `pnpm`), `D1` (D1 binding 
 
 ## Assumptions on the Compose files
 The targets expect, in `docker-compose.yml`:
-- a `dev` service with the repo mounted at `APP_DIR` and the local state volume;
+- a `dev` service with the repo mounted at `APP_DIR` and the local state volume, running both `wrangler dev` and Vite;
 - a `deploy` service under a `deploy` profile (not started by `make up`), the only one that receives
   `CLOUDFLARE_*` from `.env` .
 

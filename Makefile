@@ -15,6 +15,9 @@ RUN             = $(COMPOSE) run --rm
 WRANGLER        = $(RUN) --name palrequest-wrangler -w $(APP_DIR)/api dev $(PM) exec wrangler
 DRIZZLE         = $(RUN) --name palrequest-migrate -w $(APP_DIR)/api dev $(PM) exec drizzle-kit
 WRANGLER_DEPLOY = $(COMPOSE) --profile deploy run --rm --build --name palrequest-deploy deploy $(PM) exec wrangler
+# La imagen ci define CI=true y wrangler se niega entonces a preguntar nada; secret put necesita
+# preguntar el valor, así que aquí se anula (CI=false, que ci-info no cuenta como CI).
+WRANGLER_ASK    = $(COMPOSE) --profile deploy run --rm --build -e CI=false --name palrequest-secret deploy $(PM) exec wrangler
 
 # Aborta antes de ejecutar nada si falta un argumento o no es válido.
 require-name = $(if $(name),,$(error Missing name. Usage: make $@ name=add_users))
@@ -23,14 +26,14 @@ require-target = $(if $(filter local staging production,$(env)),,$(error Missing
 
 .DEFAULT_GOAL := help
 .PHONY: help setup lock up down logs shell test lint format fix ci ci-lint ci-test types \
-        catalog-sql catalog catalog-env migrate-create migrate-custom migrate-local migrate-status migrate-remote deploy reset
+        catalog-sql catalog catalog-env migrate-create migrate-custom migrate-local migrate-status migrate-remote secret deploy reset
 
 help:
 	$(info Usage: make <target>)
 	$(info )
 	$(info   setup                          Copy .env.example and api/.dev.vars.example (never overwrites))
 	$(info   lock                           Regenerate pnpm-lock.yaml without the dev image (first time or broken lockfile))
-	$(info   up                             Start the dev server on http://localhost:8788)
+	$(info   up                             Start the dev servers in the background: SPA on http://localhost:5173, Worker on http://localhost:8788)
 	$(info   down                           Stop the dev stack (keeps local D1/R2 state))
 	$(info   logs                           Follow dev server logs)
 	$(info   shell                          Open a shell in the dev container)
@@ -49,6 +52,7 @@ help:
 	$(info   migrate-local                  Apply pending migrations to the local D1)
 	$(info   migrate-status                 List local migrations and their state)
 	$(info   migrate-remote env=<target>    Apply pending migrations to staging or production (needs .env))
+	$(info   secret env=<target> name=X     Set a Worker secret on staging or production; asks for the value (needs .env))
 	$(info   deploy env=<target> [version=] Deploy to staging or production (needs .env; version defaults to manual))
 	$(info   reset                          Stop the stack and DELETE the local D1/R2 state)
 
@@ -58,11 +62,13 @@ setup:
 	$(if $(wildcard api/.dev.vars),$(info api/.dev.vars already exists, skipped),$(file >api/.dev.vars,$(file <api/.dev.vars.example))$(info Created api/.dev.vars))
 
 # Sin la imagen de dev: su `pnpm install --frozen-lockfile` falla justo cuando falta el lockfile.
+# --store-dir fuera de /app: si no, pnpm deja su store en la raíz del repo (traps.md).
 lock:
-	docker run --rm --name palrequest-lock -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 -v "$(CURDIR):/app" -w /app $(NODE_IMAGE) corepack pnpm install --lockfile-only
+	docker run --rm --name palrequest-lock -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 -v "$(CURDIR):/app" -w /app $(NODE_IMAGE) corepack pnpm install --lockfile-only --store-dir /tmp/pnpm-store
 
+# En segundo plano: la terminal queda libre; los logs se siguen con `make logs`.
 up:
-	$(COMPOSE) up --build
+	$(COMPOSE) up --build -d
 
 down:
 	$(COMPOSE) down
@@ -125,6 +131,12 @@ migrate-status:
 migrate-remote:
 	$(require-env)
 	$(WRANGLER_DEPLOY) d1 migrations apply $(D1) --remote --env $(env)
+
+# wrangler pide el valor por la terminal: nunca queda en el historial ni en .env.
+secret:
+	$(require-env)
+	$(require-name)
+	$(WRANGLER_ASK) secret put $(name) --env $(env)
 
 deploy:
 	$(require-env)

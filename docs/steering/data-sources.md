@@ -39,7 +39,7 @@ Shape checked on 2026-11-29 (game 1.0.5, revision `2026-11-18T15:28:01.828Z`):
   `categories[]`, `effects[]`, `pals[]`, `availability[]`.
 - `availability`: `wild` (70), `worldTree` (7, rank 5), `mutation` (4), `rare` (1, Lucky), or **empty**
   (species-specific passives such as Legend, Lunker, Siren of the Void, Egg Layer, element emperors).
-- **There is no "inheritable" flag.** Which passives a friend may request is an open rule (`decisions.md`).
+- **There is no "inheritable" flag.** So every active passive can be requested and the admin judges (D22).
 - **No Spanish names** anywhere: English only (D15).
 - `skills.csv` has no `rank`, so the JSON is required for passives.
 

@@ -63,6 +63,19 @@ fix in the code too, so the trap cannot come back silently.
 - **`the working directory 'C:/Program Files/Git/app/api' is invalid`.** Git Bash rewrites POSIX paths
   passed to native programs (`docker ... -w /app/api`). Prefix the command with `MSYS_NO_PATHCONV=1`.
   `make` itself is not affected.
+- **`wrangler dev` or the API tests fail because `../web/dist` does not exist.** `assets.directory` must
+  exist even with no SPA build, and `dist/` is neither committed nor copied into images. The `dev` command
+  creates it before starting and the `ci` image builds the SPA. A one-off `make test` on a fresh clone
+  needs `make up` once first.
+- **A `.pnpm-store/` folder with thousands of files appears in the repo after `make lock`.** pnpm keeps
+  its store on the same disk as the project, so in a container with the repo bind-mounted at `/app` it
+  writes `/app/.pnpm-store`. `make lock` passes `--store-dir /tmp/pnpm-store`, and `.pnpm-store/` is in
+  `.gitignore` and `.dockerignore` in case another install creates it. Delete the folder by hand.
+- **`make secret` fails with `This command cannot be run in a non-interactive context`.** The `deploy`
+  service runs the `ci` image, which sets `CI=true`, and wrangler then refuses to prompt. `secret put`
+  has to ask for the value, so `make secret` runs with `-e CI=false` (`WRANGLER_ASK`). The other remote
+  targets keep `CI=true` on purpose: wrangler answers its own confirmations ("Ok to proceed?") with
+  yes, which is what GitHub Actions relies on.
 - **Random container names in `docker ps`.** Every container, image, volume and Compose project has a
   fixed `palrequest-*` name. Ad-hoc `docker run` needs `--name` too.
 
@@ -83,14 +96,33 @@ Upgrading any of these breaks something unrelated; see `tech.md` for the current
 
 ## TypeScript and tests
 
+- **A test that always passed times out at 5 s, usually the first one of a file.** It pays the cold
+  start of its worker (workerd with D1 and R2 in `api/`, jsdom in `web/`), and when both workspaces ran
+  their suites at once in the same container it reached 9 s. The root scripts run the workspaces one
+  after the other (`--workspace-concurrency=1`), and both configs set `testTimeout: 15_000`. A test that
+  is slow on its own is split instead (one behaviour per test, `userEvent.setup({ delay: null })`).
 - **`defineConfig(async () => ...)` does not typecheck in `vitest.config.ts`.** Use a top-level
   `await` and pass a plain object.
 - **`no-unnecessary-type-assertion` on `(await res.json()) as T`.** Workers' `Response.json` is
   generic: write `await res.json<T>()`.
 - **Node APIs in `api/`.** The Worker must not see Node types. Code that runs on Node
   (`api/scripts/`) has its own `tsconfig.json` with `types: ["node"]`.
+- **A route of a mounted router answers 404 in a test but works from the SPA.** A router mounted with
+  `v1.route('/admin/invites', invites)` and a handler on `'/'` answers `/api/v1/admin/invites`, not
+  `/api/v1/admin/invites/`: Hono treats the trailing slash as a different path. Call collections
+  without it, in tests too.
 - **A malformed JSON body answers 500.** `@hono/zod-validator` throws Hono's `HTTPException`; `onError`
   must keep its status (it answers `http_error`), not treat it as unknown.
+- **Web coverage below 100% on a line the tests clearly run, in a different file each run** (the
+  `export function` line of a component, an `if` the tests take). With the istanbul provider, the
+  `coverage-final.json` of the affected file held a second copy of the same function, instrumented on
+  the compiled JSX (its end line past the end of the source file) and with 0 hits; istanbul merges
+  copies by location, so the copy stays uncovered. `web/` uses the `v8` provider, which instruments
+  nothing; `api/` keeps istanbul because workerd has no V8 coverage. To inspect a coverage result, write
+  the raw JSON with `--coverage.reporter=json` and read `web/coverage/coverage-final.json`.
+- **A model below 100% coverage on its `.references(() => ...)` lines.** Drizzle only calls those
+  callbacks when drizzle-kit builds a migration, never at runtime. `test/models/*.test.ts` calls
+  `getTableConfig(table).foreignKeys[i].reference()`, which also checks where each foreign key points.
 - **Layer rules miss relative imports.** `no-restricted-imports` patterns need both `**/models` and
   `**/models/**` to catch `../models` and `../models/x`.
 
@@ -138,6 +170,13 @@ Upgrading any of these breaks something unrelated; see `tech.md` for the current
 - **`TypeError: Illegal invocation` when calling an injected `fetch`.** workerd's `fetch` fails when
   called as a method of another object (`deps.fetcher(url)`). Inject a wrapper,
   `(input, init) => fetch(input, init)`, as `routes/images.ts` does.
+
+## Editing files with scripts
+
+- **A doc gets a copy of half of itself pasted in the middle.** JavaScript's `String.replace` treats a
+  `$` followed by a backtick, a single quote or `&` in the replacement as a pattern. A new text that
+  contains a regex in backticks (a `$` right before the closing backtick) inserts everything before
+  the match. Edit with the Edit tool, or use `split(a).join(b)`.
 
 ## Running next to roundtable
 

@@ -8,6 +8,8 @@
 
 # Dependencias y artefactos
 node_modules/
+# Store de pnpm: lo crea en la raíz del bind mount si un install corre sin --store-dir (traps.md)
+.pnpm-store/
 dist/
 coverage/
 .wrangler/

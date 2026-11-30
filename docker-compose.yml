@@ -10,11 +10,13 @@ services:
     container_name: palrequest-dev
     ports:
       - '${PORT:-8788}:8787'
+      - '${WEB_PORT:-5173}:5173'
     volumes:
       - .:/app
       # node_modules dentro del contenedor: workerd trae binarios por plataforma y los de Windows no sirven.
       - node-modules-root:/app/node_modules
       - node-modules-api:/app/api/node_modules
+      - node-modules-web:/app/web/node_modules
       - wrangler-state:/app/api/.wrangler
 
   # Único servicio que recibe credenciales de Cloudflare, y solo en tiempo de ejecución.
@@ -32,4 +34,5 @@ services:
 volumes:
   node-modules-root:
   node-modules-api:
+  node-modules-web:
   wrangler-state:

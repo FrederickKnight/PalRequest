@@ -53,7 +53,7 @@ Every new file in `docs/` must carry this frontmatter. If a file's content chang
 ## Docs layout
 
 - `docs/steering/`: general project context (product, stack, data sources, domain, decisions).
-  Stable and cross-phase. `traps.md` lists known traps (false passes, local vs CI differences, tool
+  Stable and cross-phase. `roadmap.md` says what is done and what comes next; keep it current. `traps.md` lists known traps (false passes, local vs CI differences, tool
   quirks); read it when a result looks wrong, and add an entry whenever a new trap costs time.
 - `docs/phases/NN-name/`: one folder per phase, with `requirements.md`, `design.md` and `tasks.md`
   (format in `docs/phases/README.md`). Only created when the user asks for a phase (D18). No phase exists yet.

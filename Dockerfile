@@ -14,14 +14,20 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY api/package.json api/
+COPY web/package.json web/
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS dev
-EXPOSE 8787
+# 8787: wrangler dev (API y build de la SPA). 5173: Vite con HMR, que reenvía /api, /img y /health a 8787.
+EXPOSE 8787 5173
 # install antes de arrancar: los volúmenes de node_modules solo se llenan desde la imagen la primera vez.
-CMD ["sh", "-c", "pnpm install --frozen-lockfile && pnpm --filter @palrequest/api dev"]
+# Un solo contenedor para los dos servidores: así hay un único install sobre los volúmenes compartidos.
+# web/dist tiene que existir aunque no haya build: wrangler falla si falta el directorio de assets.
+CMD ["sh", "-c", "mkdir -p web/dist && pnpm install --frozen-lockfile && pnpm -r --parallel dev"]
 
 FROM deps AS ci
 ENV CI=true
 COPY . .
+# El build de la SPA va en la imagen: CI falla si no compila, y el servicio deploy sube web/dist.
+RUN pnpm build
 CMD ["pnpm", "ci"]

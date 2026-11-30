@@ -4,7 +4,12 @@ import { testEnv } from '../env'
 
 /** Empties the `pals` table and the image bucket, then adds one catalog Pal per codename. */
 export async function resetStorage(...codenames: string[]) {
-  await testEnv.DB.prepare('DELETE FROM pals').run()
+  // Las peticiones apuntan a pals (clave foránea): se borran antes.
+  await testEnv.DB.batch([
+    testEnv.DB.prepare('DELETE FROM request_passives'),
+    testEnv.DB.prepare('DELETE FROM requests'),
+    testEnv.DB.prepare('DELETE FROM pals'),
+  ])
   const { objects } = await testEnv.IMAGES.list()
   await Promise.all(objects.map((object) => testEnv.IMAGES.delete(object.key)))
   for (const codename of codenames) {
